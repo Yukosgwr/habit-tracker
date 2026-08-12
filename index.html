@@ -1,0 +1,723 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <title>Habit Tracker</title>
+
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      max-width: 950px;
+      margin: 30px auto;
+      padding: 0 15px 50px;
+      background: #f7fbf7;
+      color: #243024;
+    }
+
+    h1 {
+      text-align: center;
+      margin: 0;
+    }
+
+    .month-navigation {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 25px;
+      margin-bottom: 20px;
+    }
+
+    .month-navigation button {
+      border: 1px solid #789078;
+      border-radius: 8px;
+      background: white;
+      color: #304530;
+      padding: 9px 16px;
+      font-size: 15px;
+      cursor: pointer;
+    }
+
+    .month-navigation button:hover {
+      background: #e8f4e8;
+    }
+
+    .streak-title {
+      text-align: center;
+      margin-top: 25px;
+      margin-bottom: 8px;
+      font-size: 15px;
+      color: #526052;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    .streaks {
+      display: flex;
+      justify-content: center;
+      gap: 50px;
+      margin-bottom: 25px;
+      font-size: 18px;
+      font-weight: bold;
+    }
+
+    .instructions {
+      text-align: center;
+      margin-bottom: 20px;
+      color: #526052;
+    }
+
+    .table-container {
+      max-height: 70vh;
+      overflow: auto;
+      border: 1px solid #cccccc;
+      background: white;
+    }
+
+    table {
+      width: 100%;
+      min-width: 700px;
+      border-collapse: separate;
+      border-spacing: 0;
+      background: white;
+    }
+
+    th,
+    td {
+      border-right: 1px solid #cccccc;
+      border-bottom: 1px solid #cccccc;
+      padding: 10px;
+      text-align: center;
+    }
+
+    th:last-child,
+    td:last-child {
+      border-right: none;
+    }
+
+    thead th {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      background: #e8f4e8;
+      box-shadow: 0 2px 3px rgba(0, 0, 0, 0.15);
+    }
+
+    td.date-cell {
+      width: 90px;
+      font-weight: bold;
+      color: #445544;
+      background: white;
+    }
+
+    td.habit-cell {
+      cursor: pointer;
+      font-size: 24px;
+      height: 34px;
+      user-select: none;
+    }
+
+    td.habit-cell:hover {
+      background: #f0f8f0;
+    }
+
+    tr.week-end td {
+      border-bottom: 4px solid #5b765b;
+    }
+
+    tr.today-row td {
+      background-color: #fffce8;
+    }
+
+    tr.today-row td.habit-cell:hover {
+      background-color: #f7f2cf;
+    }
+
+    .red-circle {
+      color: #d62929;
+      font-weight: bold;
+    }
+
+    .today-button-container {
+      text-align: center;
+      margin-top: 18px;
+    }
+
+    #todayButton {
+      border: none;
+      border-radius: 8px;
+      background: #5b765b;
+      color: white;
+      padding: 9px 18px;
+      font-size: 14px;
+      cursor: pointer;
+    }
+
+    #todayButton:hover {
+      background: #435d43;
+    }
+
+    @media (max-width: 650px) {
+      body {
+        margin-top: 18px;
+      }
+
+      .month-navigation {
+        gap: 10px;
+      }
+
+      .month-navigation button {
+        padding: 8px 10px;
+      }
+
+      .streaks {
+        flex-direction: column;
+        align-items: center;
+        gap: 10px;
+      }
+
+      .table-container {
+        max-height: 65vh;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="month-navigation">
+    <button id="previousMonthButton">← Previous</button>
+
+    <h1 id="monthTitle">Habit Tracker</h1>
+
+    <button id="nextMonthButton">Next →</button>
+  </div>
+
+  <div class="streak-title">Current Streaks</div>
+
+  <div class="streaks">
+    <div>
+      🌱 Early Rise:
+      <span id="earlyRiseStreak">0</span>
+      days
+    </div>
+
+    <div>
+      ⭐ Shadowing:
+      <span id="shadowingStreak">0</span>
+      days
+    </div>
+  </div>
+
+  <p class="instructions">
+    Click a cell to add or remove a habit icon.
+  </p>
+
+  <div class="table-container">
+    <table>
+      <thead>
+        <tr>
+          <th>Date</th>
+          <th>🌱<br>Early Rise</th>
+          <th>⭐<br>Shadowing</th>
+          <th><span class="red-circle">●</span><br>Vocabulary</th>
+          <th>🍀<br>Solo Talk</th>
+          <th>💎<br>Research</th>
+        </tr>
+      </thead>
+
+      <tbody id="trackerBody"></tbody>
+    </table>
+  </div>
+
+  <div class="today-button-container">
+    <button id="todayButton">Go to Current Month</button>
+  </div>
+
+  <script>
+    const habits = [
+      {
+        key: "earlyRise",
+        icon: "🌱"
+      },
+      {
+        key: "shadowing",
+        icon: "⭐"
+      },
+      {
+        key: "vocabulary",
+        icon: "●",
+        className: "red-circle"
+      },
+      {
+        key: "soloTalk",
+        icon: "🍀"
+      },
+      {
+        key: "research",
+        icon: "💎"
+      }
+    ];
+
+    const today = new Date();
+
+    let displayedYear = today.getFullYear();
+    let displayedMonth = today.getMonth();
+
+    const mainStorageKey = "habitTrackerRecords";
+    const migrationFlagKey = "habitTrackerMigrationCompleted";
+    const cleanupFlagKey = "julyStuckRecordsRemovedV2";
+
+    let records =
+      JSON.parse(localStorage.getItem(mainStorageKey)) || {};
+
+    function saveRecords() {
+      localStorage.setItem(
+        mainStorageKey,
+        JSON.stringify(records)
+      );
+    }
+
+    function formatDateKey(year, month, day) {
+      const monthNumber =
+        String(month + 1).padStart(2, "0");
+
+      const dayNumber =
+        String(day).padStart(2, "0");
+
+      return `${year}-${monthNumber}-${dayNumber}`;
+    }
+
+    function dateObjectToKey(date) {
+      return formatDateKey(
+        date.getFullYear(),
+        date.getMonth(),
+        date.getDate()
+      );
+    }
+
+    function getMonthTitle() {
+      const date = new Date(
+        displayedYear,
+        displayedMonth,
+        1
+      );
+
+      return date.toLocaleString("en-US", {
+        month: "long",
+        year: "numeric"
+      });
+    }
+
+    function migrateOldRecords() {
+      if (
+        localStorage.getItem(migrationFlagKey) === "true"
+      ) {
+        return;
+      }
+
+      const oldKeys = [];
+
+      for (
+        let index = 0;
+        index < localStorage.length;
+        index++
+      ) {
+        const key = localStorage.key(index);
+
+        if (
+          key &&
+          key.startsWith("habitTracker-") &&
+          key !== mainStorageKey
+        ) {
+          oldKeys.push(key);
+        }
+      }
+
+      oldKeys.forEach((key) => {
+        try {
+          const oldRecords =
+            JSON.parse(localStorage.getItem(key));
+
+          if (
+            oldRecords &&
+            typeof oldRecords === "object"
+          ) {
+            Object.keys(oldRecords).forEach(
+              (dateKey) => {
+                if (!records[dateKey]) {
+                  records[dateKey] = {};
+                }
+
+                Object.assign(
+                  records[dateKey],
+                  oldRecords[dateKey]
+                );
+              }
+            );
+          }
+        } catch (error) {
+          console.log(
+            "Could not migrate old records:",
+            key
+          );
+        }
+      });
+
+      saveRecords();
+
+      localStorage.setItem(
+        migrationFlagKey,
+        "true"
+      );
+    }
+
+    function removeStuckJulyRecords() {
+      if (
+        localStorage.getItem(cleanupFlagKey) === "true"
+      ) {
+        return;
+      }
+
+      const targets = {
+        "2026-07-01": [
+          "shadowing"
+        ],
+        "2026-07-02": [
+          "earlyRise"
+        ],
+        "2026-07-03": [
+          "shadowing",
+          "earlyRise"
+        ]
+      };
+
+      Object.keys(targets).forEach((dateKey) => {
+        if (!records[dateKey]) {
+          return;
+        }
+
+        targets[dateKey].forEach((habitKey) => {
+          delete records[dateKey][habitKey];
+        });
+
+        if (
+          Object.keys(records[dateKey]).length === 0
+        ) {
+          delete records[dateKey];
+        }
+      });
+
+      saveRecords();
+
+      const oldKeys = [];
+
+      for (
+        let index = 0;
+        index < localStorage.length;
+        index++
+      ) {
+        const key = localStorage.key(index);
+
+        if (
+          key &&
+          key.startsWith("habitTracker-") &&
+          key !== mainStorageKey
+        ) {
+          oldKeys.push(key);
+        }
+      }
+
+      oldKeys.forEach((key) => {
+        try {
+          const oldRecords =
+            JSON.parse(localStorage.getItem(key));
+
+          if (
+            !oldRecords ||
+            typeof oldRecords !== "object"
+          ) {
+            return;
+          }
+
+          Object.keys(targets).forEach(
+            (dateKey) => {
+              if (!oldRecords[dateKey]) {
+                return;
+              }
+
+              targets[dateKey].forEach(
+                (habitKey) => {
+                  delete oldRecords[dateKey][habitKey];
+                }
+              );
+
+              if (
+                Object.keys(
+                  oldRecords[dateKey]
+                ).length === 0
+              ) {
+                delete oldRecords[dateKey];
+              }
+            }
+          );
+
+          localStorage.setItem(
+            key,
+            JSON.stringify(oldRecords)
+          );
+        } catch (error) {
+          console.log(
+            "Cleanup failed:",
+            key
+          );
+        }
+      });
+
+      localStorage.setItem(
+        cleanupFlagKey,
+        "true"
+      );
+    }
+
+    function createTracker() {
+      document.getElementById(
+        "monthTitle"
+      ).textContent = getMonthTitle();
+
+      const trackerBody =
+        document.getElementById("trackerBody");
+
+      trackerBody.innerHTML = "";
+
+      const daysInMonth = new Date(
+        displayedYear,
+        displayedMonth + 1,
+        0
+      ).getDate();
+
+      for (
+        let day = 1;
+        day <= daysInMonth;
+        day++
+      ) {
+        const date = new Date(
+          displayedYear,
+          displayedMonth,
+          day
+        );
+
+        const dateKey = formatDateKey(
+          displayedYear,
+          displayedMonth,
+          day
+        );
+
+        const row =
+          document.createElement("tr");
+
+        if (date.getDay() === 0) {
+          row.classList.add("week-end");
+        }
+
+        if (
+          displayedYear === today.getFullYear() &&
+          displayedMonth === today.getMonth() &&
+          day === today.getDate()
+        ) {
+          row.classList.add("today-row");
+        }
+
+        const dateCell =
+          document.createElement("td");
+
+        dateCell.classList.add("date-cell");
+
+        const weekday =
+          date.toLocaleString("en-US", {
+            weekday: "short"
+          });
+
+        dateCell.textContent =
+          `${day} ${weekday}`;
+
+        row.appendChild(dateCell);
+
+        habits.forEach((habit) => {
+          const cell =
+            document.createElement("td");
+
+          cell.classList.add("habit-cell");
+
+          if (habit.className) {
+            cell.classList.add(
+              habit.className
+            );
+          }
+
+          const completed =
+            records[dateKey] &&
+            records[dateKey][habit.key] === true;
+
+          if (completed) {
+            cell.textContent = habit.icon;
+          }
+
+          cell.addEventListener(
+            "click",
+            () => {
+              if (!records[dateKey]) {
+                records[dateKey] = {};
+              }
+
+              const currentlyCompleted =
+                records[dateKey][habit.key] === true;
+
+              if (currentlyCompleted) {
+                delete records[dateKey][habit.key];
+
+                if (
+                  Object.keys(
+                    records[dateKey]
+                  ).length === 0
+                ) {
+                  delete records[dateKey];
+                }
+
+                cell.textContent = "";
+              } else {
+                if (!records[dateKey]) {
+                  records[dateKey] = {};
+                }
+
+                records[dateKey][habit.key] = true;
+                cell.textContent = habit.icon;
+              }
+
+              saveRecords();
+              updateStreaks();
+            }
+          );
+
+          row.appendChild(cell);
+        });
+
+        trackerBody.appendChild(row);
+      }
+    }
+
+    function calculateStreak(habitKey) {
+      let streak = 0;
+
+      const checkDate = new Date(
+        today.getFullYear(),
+        today.getMonth(),
+        today.getDate()
+      );
+
+      const todayKey =
+        dateObjectToKey(checkDate);
+
+      const completedToday =
+        records[todayKey] &&
+        records[todayKey][habitKey] === true;
+
+      if (!completedToday) {
+        checkDate.setDate(
+          checkDate.getDate() - 1
+        );
+      }
+
+      while (true) {
+        const dateKey =
+          dateObjectToKey(checkDate);
+
+        const completed =
+          records[dateKey] &&
+          records[dateKey][habitKey] === true;
+
+        if (!completed) {
+          break;
+        }
+
+        streak++;
+
+        checkDate.setDate(
+          checkDate.getDate() - 1
+        );
+      }
+
+      return streak;
+    }
+
+    function updateStreaks() {
+      document.getElementById(
+        "earlyRiseStreak"
+      ).textContent =
+        calculateStreak("earlyRise");
+
+      document.getElementById(
+        "shadowingStreak"
+      ).textContent =
+        calculateStreak("shadowing");
+    }
+
+    function goToPreviousMonth() {
+      displayedMonth--;
+
+      if (displayedMonth < 0) {
+        displayedMonth = 11;
+        displayedYear--;
+      }
+
+      createTracker();
+    }
+
+    function goToNextMonth() {
+      displayedMonth++;
+
+      if (displayedMonth > 11) {
+        displayedMonth = 0;
+        displayedYear++;
+      }
+
+      createTracker();
+    }
+
+    function goToCurrentMonth() {
+      displayedYear = today.getFullYear();
+      displayedMonth = today.getMonth();
+
+      createTracker();
+    }
+
+    document.getElementById(
+      "previousMonthButton"
+    ).addEventListener(
+      "click",
+      goToPreviousMonth
+    );
+
+    document.getElementById(
+      "nextMonthButton"
+    ).addEventListener(
+      "click",
+      goToNextMonth
+    );
+
+    document.getElementById(
+      "todayButton"
+    ).addEventListener(
+      "click",
+      goToCurrentMonth
+    );
+
+    migrateOldRecords();
+    removeStuckJulyRecords();
+    createTracker();
+    updateStreaks();
+  </script>
+
+</body>
+</html>
