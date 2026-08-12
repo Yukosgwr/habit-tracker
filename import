@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Habit Tracker Import</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      max-width: 700px;
+      margin: 30px auto;
+      padding: 20px;
+    }
+
+    textarea {
+      width: 100%;
+      height: 250px;
+      margin-bottom: 15px;
+      font-size: 14px;
+    }
+
+    button {
+      padding: 12px 20px;
+      font-size: 16px;
+      cursor: pointer;
+    }
+
+    #message {
+      margin-top: 20px;
+      font-weight: bold;
+    }
+  </style>
+</head>
+
+<body>
+  <h1>Habit Tracker Data Import</h1>
+
+  <p>
+    会社PCからコピーした habitTrackerRecords のデータを
+    下の欄に貼り付けてください。
+  </p>
+
+  <textarea id="dataInput"
+    placeholder='{"2026-08-01":{"earlyRise":true}}'></textarea>
+
+  <br>
+
+  <button onclick="importData()">Import Data</button>
+
+  <div id="message"></div>
+
+  <script>
+    function importData() {
+      const text =
+        document.getElementById("dataInput").value.trim();
+
+      const message =
+        document.getElementById("message");
+
+      try {
+        const data = JSON.parse(text);
+
+        localStorage.setItem(
+          "habitTrackerRecords",
+          JSON.stringify(data)
+        );
+
+        message.textContent =
+          "Import completed. Habit Tracker に戻って確認してください。";
+
+      } catch (error) {
+        message.textContent =
+          "データの形式が正しくありません。コピー内容を確認してください。";
+      }
+    }
+  </script>
+</body>
+</html>
